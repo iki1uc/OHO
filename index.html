@@ -2,29 +2,65 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<title>4u – Response Layer</title>
+<title>OHO · Ober‑Hoch‑Ost</title>
+
+<!-- Globale Schock‑ID -->
+<meta name="respo-id" content="!">
 
 <style>
-body{background:#000;color:#0f0;font-family:monospace;padding:20px;}
-pre{background:#111;padding:20px;border:1px solid #333;}
-button{background:#111;color:#0f0;border:1px solid #333;padding:8px 16px;}
+  body { background:#000; color:#ffee55; font-family:Consolas, monospace; padding:20px; }
+  h1 { color:#ffee55; text-shadow:0 0 10px #ffee55; }
+  .axis-btn { display:block; margin:6px 0; padding:8px; font-weight:bold; color:#000; border-radius:4px; }
+  .active { opacity:1.0; }
+  .inactive { opacity:0.3; }
+
+  .oho { background:#ffee55; }
 </style>
 </head>
 
 <body>
 
-<h1>4u – Response Layer</h1>
+<h1>OHO · Ober‑Hoch‑Ost</h1>
+<p>ID aktiv: <strong>!</strong></p>
 
-<button onclick="show()">RESPO</button>
+<!-- OHO Achse -->
+<a id="OHO" class="axis-btn oho active">OHO · Ober‑Hoch‑Ost</a>
 
-<pre id="out">Bereit...</pre>
+<!-- CSV‑Ausgaben -->
+<h2>Score‑Matrix</h2>
+<pre id="score"></pre>
 
-<script type="module">
-import { respo } from "./respo.js";
+<h2>Zustand‑Matrix</h2>
+<pre id="zustand"></pre>
 
-function show(){
-  out.textContent = JSON.stringify(respo, null, 2);
+<h2>Richtungs‑Matrix</h2>
+<pre id="richtung"></pre>
+
+<h2>System‑Check</h2>
+<pre id="check"></pre>
+
+<script>
+const RESPO_ID = "!";
+
+async function loadCSV(path) {
+  const res = await fetch(path);
+  const text = await res.text();
+  return text.split("\n").map(r => r.split(","));
 }
+
+async function loadAll() {
+  const score = await loadCSV("score-bedeutung-3.csv");
+  const zustand = await loadCSV("zustand-bedeutung-3.csv");
+  const richtung = await loadCSV("taste-richtung-10.csv");
+  const check = await fetch("system-check.item").then(r => r.text());
+
+  document.getElementById("score").textContent = JSON.stringify(score, null, 2);
+  document.getElementById("zustand").textContent = JSON.stringify(zustand, null, 2);
+  document.getElementById("richtung").textContent = JSON.stringify(richtung, null, 2);
+  document.getElementById("check").textContent = check;
+}
+
+loadAll();
 </script>
 
 </body>
